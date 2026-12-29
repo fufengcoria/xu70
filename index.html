@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>给徐老师的生日专辑 · 70 RPM</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ff5424;--ink:#1b1b1b}
+body{margin:0;font:16px Arial,"Microsoft YaHei",sans-serif;color:var(--ink);background:#ebebe7}
+button{font:inherit;border:0;cursor:pointer;padding:0;color:inherit;background:none}
+button:focus-visible{outline:3px solid #2373a6;outline-offset:5px}
+#app{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 78% 25%,white,transparent 65%),linear-gradient(160deg,#f5f5f1,#dfdfda);padding:0 5vw;overflow:hidden}
+header,footer,.row,.controls,.brand,nav{display:flex;align-items:center}
+header,footer{justify-content:space-between;min-height:92px;height:13vh}
+.brand{font-weight:900;letter-spacing:-1.1px;font-size:24px;gap:12px}
+.logo{display:flex;gap:3px;transform:skew(-17deg)}
+.logo i{display:block;width:7px;height:27px;background:var(--orange)}
+main{display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:4vh 0 7vh}
+article{width:38vw;position:relative;z-index:1}
+.kicker,small,.mono{font:600 clamp(12px,1vw,18px) "Courier New",monospace;letter-spacing:.06em}
+.kicker{display:flex;align-items:center;gap:12px}
+.kicker:before{content:'';width:11px;height:11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px #ff54241c}
+h1{font-size:min(7.4vw,13vh);line-height:1.12;letter-spacing:-.065em;margin:.32em 0;font-weight:900;-webkit-text-stroke:.025em}
+h1 b{color:var(--orange);font-family:Arial;margin-left:.06em}
+p{line-height:1.8;font-size:clamp(16px,1.3vw,24px);margin:0;color:#545450}
+.controls{gap:16px;margin-top:5vh}
+.play,.round{display:inline-flex;align-items:center;justify-content:center;border-radius:60px;height:58px;transition:.25s}
+.play{background:var(--ink);color:white;font-size:18px;gap:14px;padding:0 28px;white-space:nowrap}
+.play:hover,.round:hover{background:var(--orange);color:white;border-color:var(--orange);transform:translateY(-2px)}
+.round{width:58px;border:1px solid #aaa}
+.controls svg{width:21px;fill:currentColor}
+#deck{width:min(49vw,87vh);flex:none;aspect-ratio:1.23;position:relative;border-radius:4%;background:linear-gradient(130deg,#f4f4f2,#c7c6c0 50%,#e1e0dc 85%,#b5b6b3);box-shadow:inset 2px 3px 3px #fff,inset -2px -1px 2px #0005,0 5px 0 #999995,0 9px 0 #777773,0 14px 0 -2px #343534,0 23px 12px -8px #191b1977,4px 44px 55px -18px #21221e70;container-type:inline-size}
+#deck:before{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(#00000007 0 .6px,transparent .6px 1.6px);pointer-events:none}
+#plate{position:absolute;width:74%;aspect-ratio:1;top:4.3%;left:3.3%;border-radius:50%;background:repeating-conic-gradient(#5e5c55 0 .25deg,#ebece9 .45deg .76deg,#838381 1deg);box-shadow:0 1px 0 2px #797975,0 4px 0 3px #161612,1px 9px 10px 2px #0008}
+#vinyl{position:absolute;inset:1.3%;border-radius:50%;background:repeating-radial-gradient(circle closest-side,transparent 0 9%,#06060888 9.1% 9.8%,#fff2 10%,transparent 10.2%),repeating-radial-gradient(circle closest-side,#05050955 0 .28%,#ffffff0f .32%,#13131522 .63%),conic-gradient(from 19deg,#090a0c,#212124 16deg,#515052 38deg,#181919 58deg,#08090b 86deg,#141416 120deg,#29292b 134deg,#090a0c 170deg,#111114 196deg,#46474a 219deg,#151518 243deg,#050506 287deg,#2f3031 327deg,#090a0c);border:.5cqw solid #111;box-shadow:0 0 0 .2cqw #494943,inset 0 0 1cqw black}
+#label{position:absolute;inset:31%;border-radius:50%;background:var(--orange);box-shadow:0 0 0 .8cqw #090909,0 0 0 1.05cqw #333,inset 0 0 1cqw #af261424;overflow:hidden}
+#label svg,#label img{width:100%;height:100%;object-fit:cover}
+#viewer{width:fit-content;max-width:94vw;background:#191919;color:white;padding:16px;border-radius:16px}
+#viewer::backdrop{background:#080a10ce;backdrop-filter:blur(9px)}
+#viewer img{display:block;max-width:84vw;max-height:63svh;margin:auto;border-radius:6px}
+#viewer .row{gap:16px;font-size:16px}
+#viewer .row button{font-size:24px;padding:3px 8px}
+#viewer .options{display:flex;justify-content:center;gap:16px;margin:16px 0 8px;font-size:16px}
+#viewer p{font-size:13px;text-align:center;color:#ccc}
+#label svg{animation:spin 12s linear infinite paused}
+.playing #label svg{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pin,.screw,.knob{position:absolute;border-radius:50%;aspect-ratio:1;background:conic-gradient(#666,#eee,#999,#fff,#565656,#ececec,#666);box-shadow:0 2px 3px #000a}
+#pin{width:3%;left:48.5%;top:48.5%;box-shadow:0 0 0 .25cqw #111,0 .5cqw .4cqw #0007}
+.screw{width:1.25%;border:1px solid #777}
+.screw:after{content:'';position:absolute;inset:45% 8%;transform:rotate(40deg);background:#444}
+.knob{width:8%;right:7%;bottom:7%;box-shadow:0 .4cqw 0 .2cqw #61615f,0 1cqw .9cqw #0006,0 0 0 .5cqw #252420;border:1px solid white}
+.knob:before{content:'';position:absolute;left:50%;top:2%;height:30%;width:4%;background:#252522;transform:rotate(28deg);transform-origin:center 160%}
+#arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(.45cqw 1cqw .45cqw #0006)}
+#pivot{transform-origin:531px 95px;transition:transform 1.3s cubic-bezier(.42,0,.22,1)}
+#switch{position:absolute;left:4%;bottom:5%;width:8%;height:7%;background:#242523;border-radius:.6cqw;box-shadow:0 2px 0 1px #050505,0 4px 4px #0007;display:grid;place-items:center}
+#switch:after{content:'';width:55%;height:.55cqw;background:#969691}
+.playing #switch:after{background:#ff5726;box-shadow:0 0 6px #ff5920}
+#inscribe{position:absolute;bottom:5%;right:21%;font:bold italic 1.55cqw Arial;letter-spacing:-.04em}
+footer{border-top:1px solid #19191040;gap:3vw}
+nav{flex:1;justify-content:space-between;gap:.7vw}
+nav button{flex:1;display:grid;justify-items:center;gap:8px;padding:10px 0;font:600 14px Consolas,monospace}
+nav button:before{content:'';width:100%;height:4px;background:#c2c3bd}
+nav button.active:before,nav button:hover:before{background:var(--orange)}
+nav button.active{color:#bc3212}
+#mode{font-size:14px;color:#585851}
+h2{font-size:clamp(26px,3.35vw,65px);letter-spacing:-.05em;margin:.55em 0 .4em}
+blockquote{font-size:clamp(19px,1.67vw,34px);line-height:1.75;margin:0;max-width:21em}
+#text{animation:rise .55s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+dialog{width:min(500px,90vw);background:#f7f7f3;color:var(--ink);border:0;padding:30px;border-radius:20px}
+dialog::backdrop{background:#1117;backdrop-filter:blur(5px)}
+dialog .row{justify-content:space-between;margin-bottom:14px;font-size:20px}
+@media(max-aspect-ratio:1/1){
+#app{padding:0 6vw}header,footer{min-height:64px;height:9svh}.brand{font-size:20px}
+main{flex-direction:column-reverse;justify-content:center;gap:6vh;padding:3vh 0}
+#deck{width:min(84vw,46vh)}
+article{width:100%}h1{font-size:10vw}h1 br{display:none}h1 b:first-of-type{display:none}
+.controls{margin-top:2.5vh}.play,.round{height:50px}.round{width:50px}
+#mode{display:none}footer small{font-size:11px}nav button{font-size:12px}
+blockquote{font-size:18px;max-width:none}
+}
+@media(max-height:570px) and (orientation:landscape){
+header,footer{min-height:55px}main{padding:3vh 0 7vh}#deck{width:44vw}article{width:43vw}blockquote{font-size:16px}h2{font-size:22px}.play,.round{height:42px}.round{width:42px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:1001/1000){
+header,footer{height:11vh;min-height:58px}
+main{padding:1vh 0 4vh}
+#deck{width:min(49vw,83vh)}
+}
+#vinyl:before{content:'';position:absolute;inset:1%;border-radius:50%;background:conic-gradient(transparent 0deg,#fff1 45deg,transparent 62deg,transparent 205deg,#ffffff0a 252deg,transparent 276deg);animation:spin 6s linear infinite paused}
+.playing #vinyl:before{animation-play-state:running}
+#app{position:relative;isolation:isolate;background:#172737 url(gate.jpeg) center top/cover;color:white}
+#app:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05111ff2,#0a182691 40%,transparent 79%),linear-gradient(#0e1a2966,transparent 32%,transparent 57%,#071526b8)}
+#app :is(p,#mode){color:#eee}
+#app footer{border-color:#fff5}
+#app nav button.active{color:#ff936e}
+#app .play{background:#f45422;color:white}
+#app #deck{transform:translate(3%,-5%) scale(.78);color:#151515}
+@media(max-width:710px){#app:before{background:linear-gradient(#09162499,#06132252 27%,#031021f7 66%)}}
+#app #deck{transform:translate(1%,-6%) scale(.97)}
+@media(min-aspect-ratio:3/2) and (min-height:590px){#app #deck{transform:translate(1%,-9%) scale(.96)}}
+#jacket{display:none}
+#deck.sleeve{background:none;box-shadow:none}
+#deck.sleeve :is(.screw,.knob,#switch,#inscribe,#arm),#deck.sleeve:before{display:none}
+#deck.sleeve #plate{left:26%;top:6%;width:72%;background:#111;box-shadow:0 12px 22px #0008;animation:slideDisc .72s ease both}
+@keyframes slideDisc{from{transform:translateX(-25%)}}
+#deck.sleeve #label{inset:31%;background:var(--orange);box-shadow:0 0 0 .7cqw #111}
+#deck.sleeve #pin{display:block}
+#deck.sleeve #jacket{position:absolute;inset:0 auto 0 0;width:60%;background:#f8f5ea;display:flex;flex-direction:column;box-shadow:1px 1px 2px #ccc,3px 0 2px #777,8px 8px 20px #0005,0 25px 34px #0005;cursor:zoom-in;transform:rotate(-3deg);border-radius:.45cqw;overflow:hidden;animation:rise .48s ease}
+#jacket:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0003,#fff3 1%,transparent 1.7%,#0002 2.3%,#fff3 2.6%,transparent 3.5%,transparent 98%,#0002);pointer-events:none}
+#jacket img{width:100%;height:88%;object-fit:cover;object-position:50% 38%}
+#jacket span{display:flex;align-items:center;justify-content:space-between;width:100%;flex:1;padding:0 5%;font:bold 3cqw Arial;letter-spacing:-.12cqw}
+#jacket b{color:#d83d14;font:700 2.25cqw Consolas,monospace;letter-spacing:.05em}
+@media(max-aspect-ratio:1/1){
+#app #deck{transform:none;width:min(86vw,43svh)}
+main{gap:4vh;padding:1vh 0 2vh}
+.controls{flex-wrap:wrap;gap:9px}
+.controls .play{padding:0 15px;font-size:16px;gap:7px}
+}
+[hidden]{display:none!important}
+#lesson{background:white;color:#111;min-height:100svh;padding:5vh 6vw;display:grid;align-content:center;font:clamp(23px,min(2.5vw,4.6vh),58px)/1.55 STSong,SimSun,"Songti SC",serif}
+#lesson h1{font:700 1.55em/1.2 STSong,SimSun,serif;letter-spacing:0;color:#360068;margin:0 0 .52em}
+#lesson p{position:relative;margin:0;padding-left:1.1em;font:inherit;color:inherit}
+#lesson p:before{content:"";background:red;width:.45em;height:.45em;border-radius:50%;position:absolute;top:.55em;left:.1em}
+#lesson .hint{margin:.35em 0 0 1.6em;font-size:.8em}
+#lesson .hint:before{background:#639b9e}
+#lesson em{color:#eb1313;font-style:normal}
+#example{display:grid;grid-template-columns:47% 17% 36%;align-items:center;margin-top:4vh}
+#example pre{font:.68em/1.34 Consolas,monospace;margin:0;background:#ffffbf;padding:.88em;white-space:pre-wrap;overflow-wrap:anywhere}
+#execute{display:grid;justify-items:center;gap:14px}
+#run{background:#622593;color:white;padding:.55em 1.1em;font:600 .62em "Microsoft YaHei",sans-serif;box-shadow:0 3px 0 #391351;border-radius:6px;transition:.2s}
+#run:hover{transform:translateY(-3px);background:#43136d}
+#execute svg{width:100%;height:22px}
+#browser{display:block;text-align:left;box-shadow:0 4px 22px #1113;border:1px solid #bebebe;background:white;border-radius:7px;overflow:hidden}
+#browser span{display:block;font:normal .47em Arial,"Microsoft YaHei",sans-serif;padding:.65em .8em}
+#browser .tab{background:#e8e9ec;color:#474750}
+#browser .url{color:#676874;border-bottom:1px solid #dadada}
+#browser .sample{padding:1em .7em 1.7em;font-size:.64em}
+#browser strong{font-size:1.52em;display:block;margin-bottom:.65em}
+#returnClass{font-size:15px;white-space:nowrap}
+#links{display:flex;gap:2em;align-items:center}
+#app.opening{animation:openAlbum .64s ease-out}
+@keyframes openAlbum{from{opacity:.15;transform:scale(.93);transform-origin:80% 60%}}
+@media(max-width:850px) and (orientation:portrait){
+ #lesson{padding:4vh 6vw;font-size:clamp(18px,4.6vw,28px)}
+ #example{display:flex;flex-direction:column;gap:2vh;margin-top:2.6vh}
+ #example pre,#browser{width:100%;font-size:.76em}
+ #browser{font-size:1.22em}
+ #execute{order:3}
+ #execute svg{display:none}
+ #run{font-size:.92em;padding:.64em 2.4em}
+ #links{gap:16px}
+ #returnClass{font-size:14px}
+}
+@media(orientation:landscape) and (max-width:950px){#lesson{font-size:2.65vw}}
+#jacket .artwork{position:relative;width:100%;height:88%;overflow:hidden;background:#181916}
+#jacket .artwork img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center}
+#jacket #mat{object-fit:cover;filter:blur(14px) brightness(.64);transform:scale(1.22)}
+#sound{display:flex;align-items:center;gap:10px;border-radius:24px;border:1px solid #fff6;background:#07121db3;color:white;font-size:15px;white-space:nowrap}
+#sound{padding:10px 15px}
+#viewer button{color:white}
+@media(max-width:670px){#sound{position:absolute;right:5vw;top:9svh;z-index:2;font-size:13px}}
+</style></head><body>
+<section id="lesson" aria-labelledby="lessonTitle">
+<h1 id="lessonTitle">网页制作的综合应用</h1>
+<p>湾大25级的第81号同学王小二，又有了一个新的想法。</p>
+<p>他想制作一张专辑。这张专辑共有<em>九首曲目</em>，但是九位演唱者似乎都不太愿意唱歌。</p>
+<p>经过讨论，他们决定换一种方式录制这张专辑。</p>
+<p class="hint">请单击“运行”按钮，查看制作效果。</p>
+<div id="example">
+<pre>&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;致我们的徐老师&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  <em>&lt;h1&gt;徐老师，生日快乐！&lt;/h1&gt;
+  &lt;p&gt;九位课代表敬上&lt;/p&gt;</em>
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<div id="execute"><button id="run">▶ 运行</button>
+<svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path fill="#7736a0" d="M0 9H180V1L200 11 180 21V13H0Z"/></svg></div>
+<button id="browser" aria-label="运行网页，进入生日专辑"><span class="tab">致我们的徐老师　 ×　　 ＋</span><span class="url">←　→　⟳　　 index.html</span><span class="sample"><strong>徐老师，生日快乐！</strong>九位课代表敬上</span></button>
+</div></section>
+<div id="app" hidden>
+<header><button class="brand" id="home" aria-label="回到专辑封面"><span class="logo"><i></i><i></i><i></i></span>GBU Records</button><div id="links"><button id="sound" hidden></button><button id="returnClass">回到课件</button></div></header>
+<main>
+<article aria-live="polite"></article>
+<div id="deck">
+<div class="screw" style="top:4%;left:3%"></div><div class="screw" style="top:4%;right:3%"></div><div class="screw" style="bottom:3%;right:3%"></div>
+<div id="plate"><button id="vinyl" aria-label="播放下一轨"><span id="label"><svg viewBox="0 0 160 160">
+<defs><path id="ring" d="M80 80m-66 0a66 66 0 1 1 132 0a66 66 0 1 1 -132 0"/></defs>
+<circle cx="80" cy="80" r="60" stroke="#211c18" stroke-width=".6" fill="none"/>
+<text font-family="Arial" font-size="7.9" font-weight="700" letter-spacing="1.3"><textPath href="#ring">HAPPY BIRTHDAY • PROFESSOR XU • GBU RECORDS • SPECIAL EDITION • 09 TRACKS •</textPath></text>
+<text x="80" y="70" font-family="Arial" text-anchor="middle" font-size="53" letter-spacing="-4" font-weight="900">70</text>
+<text x="80" y="105" text-anchor="middle" font-size="11" font-weight="bold">生日特别版</text>
+<text x="80" y="120" text-anchor="middle" font-size="7" letter-spacing="1.2">SIDE A</text></svg></span><span id="pin"></span></button>
+</div>
+<div class="knob"></div><span id="inscribe">GBU / 001</span>
+<svg id="arm" viewBox="0 0 600 488" aria-hidden="true">
+<defs><linearGradient id="chrome"><stop stop-color="#555"/><stop offset=".2" stop-color="#f5f6fa"/><stop offset=".5" stop-color="#c2c3c1"/><stop offset=".8" stop-color="#606263"/><stop offset="1" stop-color="#242425"/></linearGradient><radialGradient id="steel" cx=".35" cy=".28"><stop stop-color="white"/><stop offset="1" stop-color="#8c8d88"/></radialGradient></defs>
+<circle cx="531" cy="95" r="50" fill="#181818" stroke="#b6b6b6" stroke-width="3"/>
+<circle cx="531" cy="95" r="41" fill="url(#steel)"/>
+<circle cx="531" cy="95" r="34" fill="#343638"/>
+<g id="pivot"><rect x="524" y="24" width="14" height="300" fill="url(#chrome)"/>
+<rect x="510" y="16" width="42" height="44" rx="5" fill="url(#chrome)"/>
+<path d="M510 50h42m-42 4h42" stroke="#111" stroke-width="2"/>
+<rect x="513" y="67" width="36" height="62" rx="6" fill="#272829"/>
+<circle cx="531" cy="95" r="13" fill="url(#steel)"/>
+<circle cx="531" cy="95" r="6" fill="#383737"/>
+<path d="M531 304v19l-25 36" stroke="#171819" stroke-width="17" fill="none"/>
+<g transform="translate(507 356) rotate(32)"><rect width="29" height="54" x="-15" y="-30" fill="#232425" rx="4"/><path d="M10 -9H41" stroke="#171717" stroke-width="6"/><rect x="-12" y="14" width="23" height="14" rx="2" fill="#ff592b"/><circle r="4" fill="url(#steel)"/></g>
+</g></svg>
+<button id="jacket" aria-label="放大封套照片"><div class="artwork"><img id="mat" alt=""><img id="coverPhoto" alt=""></div><span>GBU Records<b id="edition"></b></span></button>
+<button id="switch" aria-label="唱针归位"></button></div>
+</main>
+<footer><small id="index"></small><nav aria-label="九条祝福"></nav></footer>
+</div>
+<dialog id="viewer" aria-labelledby="photoTitle">
+<div class="row"><strong id="photoTitle"></strong><button id="dismiss" aria-label="关闭大图">×</button></div>
+<img id="fullPhoto" alt="当前曲目完整照片">
+</dialog>
+<script src="content.js"></script>
+<script>
+const safe=str=>String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')
+const people=album.tracks.map(t=>[safe(t.name),safe(t.message)])
+const tracks=album.tracks.map(t=>t.title)
+const $=id=>document.getElementById(id),nav=document.querySelector('nav')
+const num=x=>String(x).padStart(2,'0')
+let n=0
+const go=x=>location.hash=x===10?'end':x?'track'+x:'album'
+tracks.forEach((t,i)=>{
+ const button=document.createElement('button')
+ button.textContent=num(i+1)
+ button.title=t
+ button.onclick=()=>go(i+1)
+ nav.append(button)
+})
+$('home').onclick=()=>go(0)
+$('switch').onclick=()=>go(n?0:1)
+$('vinyl').onclick=()=>go(n===10?0:n+1)
+const play='<svg viewBox="0 0 24 24"><path d="M5 2L22 12 5 22Z"/></svg>'
+const skip='<svg viewBox="0 0 24 24"><path d="M3 3L17 12 3 21ZM18 3H21V21H18Z"/></svg>'
+const viewer=$('viewer')
+let frame=0, timer, muted=false
+const track=()=>album.tracks[n-1]
+const folder=()=>num(n)+'/'
+const encode=name=>encodeURIComponent(name)
+function schedule(){
+ clearTimeout(timer)
+ if(!$('lesson').hidden||!track()||track().photos.length<2||document.hidden)return
+ timer=setTimeout(()=>slide(1),1000*Math.max(2,Number(album.seconds)||5))
+}
+function slide(step){
+ const photos=track().photos
+ frame=(frame+step+photos.length)%photos.length
+ const src=folder()+encode(photos[frame])
+ for(const key of ['coverPhoto','mat','fullPhoto'])$(key).src=src
+ $('coverPhoto').alt=tracks[n-1]+' · 第'+(frame+1)+'张照片'
+ $('fullPhoto').alt=$('coverPhoto').alt
+ $('photoTitle').textContent=num(n)+' · '+tracks[n-1]
+ $('edition').textContent='VOL. '+num(n)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('coverPhoto').animate([{opacity:.2},{opacity:1}],{duration:500})
+ schedule()
+}
+$('jacket').onclick=()=>{viewer.showModal();schedule()}
+document.addEventListener('visibilitychange',schedule)
+$('returnClass').onclick=()=>location.hash='class'
+$('run').onclick=$('browser').onclick=()=>go(0)
+$('dismiss').onclick=()=>viewer.close()
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+const music=new Audio(),voice=new Audio()
+music.loop=true
+if(album.music)music.src=encode(album.music)
+const sound=$('sound')
+let current=null
+function soundLabel(){
+ if(!current)return
+ sound.textContent=current.error?'音频加载失败':(current.paused?'▶ ':'Ⅱ ')+(current===music?'背景音乐':current.ended?'重听祝福':'语音祝福')
+}
+function playAudio(){
+ const a=current
+ if(!a)return
+ a.play().catch(()=>{if(current===a)soundLabel()})
+}
+for(const audio of [music,voice])for(const event of ['play','pause','ended','error'])audio.addEventListener(event,soundLabel)
+function syncSound(){
+ if(!$('lesson').hidden){voice.pause();music.pause();current=null;return}
+ voice.pause()
+ if(track()?.voice){
+  music.pause()
+  voice.src=folder()+encode(track().voice)
+  current=voice
+ }else current=album.music?music:null
+ sound.hidden=!current
+ if(!current)return
+ soundLabel()
+ if(!muted)playAudio()
+}
+sound.onclick=()=>{
+ if(!current)return
+ muted=!current.paused
+ if(muted)current.pause()
+ else playAudio()
+}
+
+function render(){
+ clearTimeout(timer)
+ viewer.close()
+ let h=location.hash
+ const lesson=!h||h==='#class'
+ $('lesson').hidden=!lesson
+ $('app').hidden=lesson
+ $('app').classList.toggle('opening',h==='#album')
+ window.scrollTo(0,0)
+ if(lesson){syncSound();return}
+ n=h==='#end'?10:/^#track[1-9]$/.test(h)?Number(h.slice(-1)):0
+ let r=n>0&&n<10
+ $('app').classList.toggle('playing',n>0)
+ $('pivot').style.transform='rotate('+(r?16+n*1.4:0)+'deg)'
+ $('deck').classList.toggle('sleeve',r)
+ $('index').textContent=r?'TRACK '+num(n):n?'THE END':'09 TRACKS'
+ $('switch').setAttribute('aria-label',n?'唱针归位':'开始播放')
+ if(r){frame=0;slide(0)}
+ syncSound()
+ Array.from(nav.children).forEach((b,i)=>{b.className=n===i+1?'active':'';b.setAttribute('aria-current',i+1===n?'true':'false')})
+ const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09　'+people[n-1][0]+'</div><h2>'+safe(tracks[n-1])+'</h2><blockquote>'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
+ document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===10?'回到封面':n===9?'尾声':n?'下一轨':'播放祝福')+'</button></div>'
+ if(n)$('prev').onclick=()=>go(n-1)
+ $('next').onclick=$('vinyl').onclick
+}
+onhashchange=render
+onkeydown=e=>{
+ if(viewer.open&&['ArrowLeft','ArrowRight'].includes(e.key)){slide(e.key==='ArrowLeft'?-1:1);return}
+ if(viewer.open)return
+ if(!$('lesson').hidden){
+  if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target===document.body))go(0)
+  return
+ }
+ if(e.key==='ArrowRight'&&n<10)go(n+1)
+ if(e.key==='ArrowLeft'&&n)go(n-1)
+ if(e.key==='Escape')go(0)}
+render()
+</script></body></html>
