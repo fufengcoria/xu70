@@ -199,6 +199,14 @@ main{gap:4vh;padding:1vh 0 2vh}
  #groupPrev{justify-self:end}#groupNext{justify-self:start}
 }
 #text .byline{margin:.32em 0 .4em;line-height:1.2;overflow-wrap:anywhere}
+.kicker:has(.bonus){flex-wrap:wrap;row-gap:6px;white-space:nowrap}
+.bonus{padding:9px 13px;border:1px solid var(--orange);border-radius:30px;background:#102230dd;color:#fff5e9;font:600 clamp(13px,1.05vw,17px)/1.4 Arial,"Microsoft YaHei",sans-serif;letter-spacing:normal;text-decoration:none}
+.bonus:hover,.bonus:focus-visible{background:#ffb18b;color:#102230}
+.bonus:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:380px),(orientation:landscape) and (max-width:860px){
+ .kicker:has(.bonus){column-gap:6px;letter-spacing:normal;font-size:11px}
+ .bonus{padding:10px 5px;font-size:12px}
+}
 #message{white-space:pre-line;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior-y:contain;max-height:34svh;padding-right:.65em;scrollbar-color:#ff986a #ffffff24;scrollbar-width:auto}
 #message::-webkit-scrollbar{width:10px}
 #message::-webkit-scrollbar-track{background:#ffffff24;border-radius:10px}
@@ -569,6 +577,18 @@ function render(){
  }
  const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09</div><h2 class="byline">'+people[n-1][0]+'</h2><blockquote id="message" aria-label="祝福语">'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
  document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===11?'回到封面':n===9?'看看合照':n?'下一轨':'播放祝福')+'</button></div>'
+ const bonus=track()?.bonus
+ if(bonus){
+  const link=document.createElement('a')
+  link.className='bonus'
+  link.href=bonus.url
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.textContent=bonus.label+' ↗︎'
+  link.setAttribute('aria-label',bonus.label+'（在新标签页打开）')
+  link.onclick=()=>{voice.pause();music.pause()}
+  document.querySelector('#text .kicker').append(link)
+ }
  if(r&&track().voice)$('next').before(speech)
  if(r)sizeMessage()
  if(n)$('prev').onclick=()=>go(n-1)
