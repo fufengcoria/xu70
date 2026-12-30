@@ -308,17 +308,66 @@ const track=()=>album.tracks[n-1]
 const folder=()=>num(n)+'/'
 const encode=name=>encodeURIComponent(name)
 const prepared=new Map()
-function warm(src){
- if(prepared.has(src))return
+const groupFiles=['1.webp','2.jpg','3.jpg','4.jpg']
+const photoOrder=album.tracks.flatMap((t,i)=>t.photos.map(file=>num(i+1)+'/'+encode(file)))
+photoOrder.push(...groupFiles.map(file=>'group/'+file))
+let queue=[...new Set(photoOrder)],active=null,enabled=false,visibleSrc=''
+let releaseVisible=null
+const retried=new Set()
+function preloadNext(){
+ if(!enabled||active||releaseVisible||!queue.length)return
+ const src=queue.shift()
  const img=new Image()
  img.fetchPriority='low'
- img.onerror=()=>prepared.delete(src)
- prepared.set(src,img)
+ function finish(status){
+  if(active?.img!==img)return
+  clearTimeout(timeout)
+  img.onload=img.onerror=null
+  active=null
+  if(status==='loaded')prepared.set(src,img)
+  else{
+   img.removeAttribute('src')
+   if(status==='interrupted')queue.push(src)
+   else if(!retried.has(src)){
+    retried.add(src)
+    setTimeout(()=>{
+     if(!prepared.has(src)&&visibleSrc!==src&&!queue.includes(src)){
+      queue.push(src)
+      preloadNext()
+     }
+    },3000)
+   }
+  }
+  preloadNext()
+ }
+ active={src,img,cancel:()=>finish('interrupted')}
+ const timeout=setTimeout(()=>finish('timeout'),15000)
+ img.onload=()=>finish('loaded')
+ img.onerror=()=>finish('error')
  img.src=src
 }
-function warmTrack(i){
- const file=album.tracks[i-1]?.photos[0]
- if(file)warm(num(i)+'/'+encode(file))
+function prioritize(src,element){
+ if(releaseVisible)releaseVisible(false)
+ visibleSrc=src
+ const start=photoOrder.indexOf(src)
+ const order=photoOrder.slice(start+1).concat(photoOrder.slice(0,start))
+ queue=queue.filter(file=>file!==src).sort((a,b)=>order.indexOf(a)-order.indexOf(b))
+ // Give a newly selected photo the connection before resuming background work.
+ if(!ready(element)){
+  const release=(resume=true)=>{
+   clearTimeout(limit)
+   element.removeEventListener('load',release)
+   element.removeEventListener('error',release)
+   releaseVisible=null
+   if(resume)preloadNext()
+  }
+  const limit=setTimeout(release,15000)
+  releaseVisible=release
+  element.addEventListener('load',release)
+  element.addEventListener('error',release)
+ }
+ if(active&&active.src!==src&&!prepared.has(src))active.cancel()
+ else preloadNext()
 }
 function ready(img){return img.complete&&img.naturalWidth>0}
 function schedule(){
@@ -331,9 +380,9 @@ function slide(step){
  frame=(frame+step+photos.length)%photos.length
  const src=folder()+encode(photos[frame])
  $('coverPhoto').onload=schedule
+ $('coverPhoto').fetchPriority='high'
  for(const key of ['coverPhoto','mat','fullPhoto'])$(key).src=src
- if(frame+1<photos.length)warm(folder()+encode(photos[frame+1]))
- warmTrack(n+1)
+ prioritize(src,$('coverPhoto'))
  $('coverPhoto').alt=tracks[n-1]+' · 第'+(frame+1)+'张照片'
  $('fullPhoto').alt=$('coverPhoto').alt
  $('photoTitle').textContent=num(n)+' · '+tracks[n-1]
@@ -409,15 +458,18 @@ function syncSound(){
  labels()
 }
 
-const groupFiles=['1.webp','2.jpg','3.jpg','4.jpg']
-function warmGroup(i){
- if(groupFiles[i])warm('group/'+groupFiles[i])
+// Some mobile browsers defer media until a tap. Do not block the album indefinitely.
+function beginPreloading(){
+ if(enabled)return
+ enabled=true
+ preloadNext()
 }
-warmTrack(1)
-warmGroup(0)
-setTimeout(()=>warmGroup(1),4500)
-setTimeout(()=>warmGroup(2),8500)
-setTimeout(()=>warmGroup(3),12500)
+if(!album.music||music.readyState>=3||music.error)beginPreloading()
+else{
+ music.addEventListener('canplay',beginPreloading,{once:true})
+ music.addEventListener('error',beginPreloading,{once:true})
+ setTimeout(beginPreloading,6000)
+}
 let groupIndex=0
 function stepGroup(direction){
  const i=groupIndex+direction
@@ -447,8 +499,10 @@ function showGroup(i){
   }
   img.alt='合照加载失败，点击重试'
  }
- img.src=$('fullPhoto').src=src
- warmGroup(i+1)
+ img.fetchPriority='high'
+ img.src=src
+ $('fullPhoto').src=src
+ prioritize(src,img)
  $('fullPhoto').alt=$('groupImage').alt='合照 '+(i+1)
  $('ambience').style.backgroundImage='url("'+src+'")'
  $('frameNo').textContent=num(i+1)+' / 04'
