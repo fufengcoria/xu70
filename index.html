@@ -165,6 +165,37 @@ main{gap:4vh;padding:1vh 0 2vh}
 #app footer:has(#musicCredit:not([hidden])){position:relative;padding-bottom:21px;min-height:82px}
 #speech{border:1px solid #fff8;padding:10px 15px;border-radius:30px;background:#102230aa;color:white;font-size:16px}
 .controls{flex-wrap:wrap}
+#gallery{display:grid;place-items:center;align-content:center;gap:2.5svh;padding:1vh 0}
+#app.memories:before{background:#071424e8}
+#ambience{position:absolute;inset:-6%;background:center/cover;z-index:-1;opacity:.32;filter:blur(36px)}
+#groupShot{height:60svh;max-width:90vw;cursor:zoom-in;display:grid;place-items:center}
+#groupShot img{max-height:60svh;max-width:90vw;box-shadow:0 14px 48px #03061199;border:5px solid #fffdf6;display:block}
+#gallery .bar{width:min(90vw,102svh);display:flex;align-items:center;gap:18px}
+#gallery .bar strong{font-size:clamp(19px,1.9vw,36px);font-weight:600}
+#gallery .bar small{color:#ffaf85;letter-spacing:.14em}
+#finish{margin-left:auto;height:46px;font-size:16px;padding:0 20px}
+#app.memories #viewer img{max-height:77svh}
+@media(max-aspect-ratio:1/1){
+ #groupShot{height:41svh}#groupShot img{max-height:41svh;border-width:3px}
+ #gallery .bar{flex-wrap:wrap;gap:14px;justify-content:center}
+ #gallery .bar strong{width:100%;text-align:center}
+ #finish{margin:0}
+}
+.groupStage{width:min(89vw,calc(105svh + 164px));display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;justify-items:center;gap:14px}
+#groupShot,#groupShot img{max-width:100%;min-width:0}
+.photoArrow{width:52px;height:52px;border:1px solid #ffffff80;border-radius:50%;color:white;background:#10213180;display:grid;place-items:center;transition:background .2s;touch-action:manipulation}
+.photoArrow svg{width:26px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.photoArrow:hover:not(:disabled){background:#f45422}
+.photoArrow:disabled{opacity:.3;cursor:default}
+#zoomNav{display:flex;justify-content:center;gap:32px;margin-top:12px}
+#zoomNav .photoArrow{width:44px;height:44px}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+ .groupStage{width:88vw;grid-template-columns:1fr 1fr;gap:8px 20px}
+ #groupShot{grid-area:1/1/2/3;height:min(41svh,70vw)}
+ #groupShot img{max-height:min(41svh,70vw)}
+ .photoArrow{width:46px;height:46px}
+ #groupPrev{justify-self:end}#groupNext{justify-self:start}
+}
 #text .byline{margin:.32em 0 .4em;line-height:1.2;overflow-wrap:anywhere}
 #message{white-space:pre-line;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior-y:contain;max-height:34svh;padding-right:.65em;scrollbar-color:#ff986a #ffffff24;scrollbar-width:auto}
 #message::-webkit-scrollbar{width:10px}
@@ -230,6 +261,15 @@ main{gap:4vh;padding:1vh 0 2vh}
 <button id="jacket" aria-label="放大封套照片"><div class="artwork"><img id="mat" alt=""><img id="coverPhoto" alt=""></div><span>GBU Records<b id="edition"></b></span></button>
 <button id="switch" aria-label="唱针归位"></button></div>
 </main>
+<section id="gallery" hidden aria-label="我们的合照">
+<div id="ambience"></div>
+<div class="groupStage">
+<button class="photoArrow" id="groupPrev" aria-label="上一张合照"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id="groupShot" aria-label="查看大图"><img id="groupImage" alt="师生合照"></button>
+<button class="photoArrow" id="groupNext" aria-label="下一张合照"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20m-7-7 7 7-7 7"/></svg></button>
+</div>
+<div class="bar"><small id="frameNo"></small><strong>我们在湾大的第一年</strong><button id="finish" class="play">尾声 →</button></div>
+</section>
 <footer><small id="index"></small><nav aria-label="九条祝福"></nav>
 <div id="musicCredit" hidden><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076" target="_blank" rel="noopener noreferrer">Easy Lemon · Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 原曲循环播放</div>
 </footer>
@@ -237,6 +277,7 @@ main{gap:4vh;padding:1vh 0 2vh}
 <dialog id="viewer" aria-labelledby="photoTitle">
 <div class="row"><strong id="photoTitle"></strong><button id="dismiss" aria-label="关闭大图">×</button></div>
 <img id="fullPhoto" alt="当前曲目完整照片">
+<div id="zoomNav" hidden></div>
 </dialog>
 <script src="content.js"></script>
 <script>
@@ -246,7 +287,7 @@ const tracks=album.tracks.map(t=>t.name)
 const $=id=>document.getElementById(id),nav=document.querySelector('nav')
 const num=x=>String(x).padStart(2,'0')
 let n=0
-const go=x=>location.hash=x===10?'end':x?'track'+x:'album'
+const go=x=>location.hash=x===10?'photos':x===11?'end':x?'track'+x:'album'
 tracks.forEach((t,i)=>{
  const button=document.createElement('button')
  button.textContent=num(i+1)
@@ -256,7 +297,7 @@ tracks.forEach((t,i)=>{
 })
 $('home').onclick=()=>go(0)
 $('switch').onclick=()=>go(n?0:1)
-$('vinyl').onclick=()=>go(n===10?0:n+1)
+$('vinyl').onclick=()=>go(n===11?0:n+1)
 const play='<svg viewBox="0 0 24 24"><path d="M5 2L22 12 5 22Z"/></svg>'
 const skip='<svg viewBox="0 0 24 24"><path d="M3 3L17 12 3 21ZM18 3H21V21H18Z"/></svg>'
 const viewer=$('viewer')
@@ -282,7 +323,7 @@ function slide(step){
  schedule()
 }
 $('jacket').onclick=()=>{viewer.showModal();schedule()}
-document.addEventListener('visibilitychange',schedule)
+document.addEventListener('visibilitychange',()=>n===10?scheduleGroup():schedule())
 $('returnClass').onclick=()=>location.hash='class'
 $('run').onclick=$('browser').onclick=()=>{startMusic();go(0)}
 $('dismiss').onclick=()=>viewer.close()
@@ -348,6 +389,45 @@ function syncSound(){
  labels()
 }
 
+const groupFiles=['1.png','2.jpg','3.jpg','4.jpg']
+let groupIndex=0
+function stepGroup(direction){
+ const i=groupIndex+direction
+ if(i>=0&&i<groupFiles.length)showGroup(i)
+ else if(!viewer.open)go(i<0?9:11)
+}
+for(const [id,direction] of [['groupPrev',-1],['groupNext',1]]){
+ const button=$(id),zoomButton=button.cloneNode(true)
+ zoomButton.id=id+'Zoom'
+ $('zoomNav').append(zoomButton)
+ button.onclick=zoomButton.onclick=()=>stepGroup(direction)
+}
+function showGroup(i){
+ clearTimeout(timer)
+ groupIndex=i
+ $('groupPrevZoom').disabled=i===0
+ $('groupNextZoom').disabled=i===groupFiles.length-1
+ $('groupPrev').title=$('groupPrev').ariaLabel=i===0?'返回第九轨':'上一张合照'
+ $('groupNext').title=$('groupNext').ariaLabel=i===groupFiles.length-1?'进入尾声':'下一张合照'
+ const src='group/'+groupFiles[i]
+ $('groupImage').src=$('fullPhoto').src=src
+ $('fullPhoto').alt=$('groupImage').alt='合照 '+(i+1)
+ $('ambience').style.backgroundImage='url("'+src+'")'
+ $('frameNo').textContent=num(i+1)+' / 04'
+ const caption=document.querySelector('#gallery .bar strong')
+ const showCaption=groupFiles[i]!=='4.jpg'
+ caption.style.visibility=showCaption?'visible':'hidden'
+ $('photoTitle').textContent=showCaption?caption.textContent:'合照 04 / 04'
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('groupImage').animate([{opacity:.25},{opacity:1}],{duration:650})
+ scheduleGroup()
+}
+function scheduleGroup(){
+ clearTimeout(timer)
+ if(n===10&&$('lesson').hidden&&!viewer.open&&!document.hidden&&groupIndex<3)timer=setTimeout(()=>showGroup(groupIndex+1),5000)
+}
+$('finish').onclick=()=>go(11)
+$('groupShot').onclick=()=>{viewer.showModal();scheduleGroup()}
+viewer.onclose=()=>{if(n===10)scheduleGroup()}
 function sizeMessage(){
  const box=$('message')
  if(!box||!box.offsetWidth)return
@@ -372,7 +452,11 @@ function render(){
  $('app').classList.toggle('opening',h==='#album')
  window.scrollTo(0,0)
  if(lesson){syncSound();return}
- n=h==='#end'?10:/^#track[1-9]$/.test(h)?Number(h.slice(-1)):0
+ n=h==='#photos'?10:h==='#end'?11:/^#track[1-9]$/.test(h)?Number(h.slice(-1)):0
+ $('app').classList.toggle('memories',n===10)
+ $('gallery').hidden=n!==10
+ $('zoomNav').hidden=n!==10
+ document.querySelector('main').hidden=n===10
  let r=n>0&&n<10
  $('app').classList.toggle('playing',n>0)
  $('pivot').style.transform='rotate('+(r?16+n*1.4:0)+'deg)'
@@ -382,8 +466,13 @@ function render(){
  if(r){frame=0;slide(0)}
  syncSound()
  Array.from(nav.children).forEach((b,i)=>{b.className=n===i+1?'active':'';b.setAttribute('aria-current',i+1===n?'true':'false')})
+ if(n===10){
+  $('index').textContent='PHOTOS'
+  showGroup(0)
+  return
+ }
  const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09</div><h2 class="byline">'+people[n-1][0]+'</h2><blockquote id="message" aria-label="祝福语">'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
- document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===10?'回到封面':n===9?'尾声':n?'下一轨':'播放祝福')+'</button></div>'
+ document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===11?'回到封面':n===9?'看看合照':n?'下一轨':'播放祝福')+'</button></div>'
  if(r&&track().voice)$('next').before(speech)
  if(r)sizeMessage()
  if(n)$('prev').onclick=()=>go(n-1)
@@ -391,13 +480,17 @@ function render(){
 }
 onhashchange=render
 onkeydown=e=>{
+ if(n===10&&$('lesson').hidden&&['ArrowRight','ArrowLeft'].includes(e.key)){
+ stepGroup(e.key==='ArrowRight'?1:-1)
+ return
+ }
  if(viewer.open&&['ArrowLeft','ArrowRight'].includes(e.key)){slide(e.key==='ArrowLeft'?-1:1);return}
  if(viewer.open)return
  if(!$('lesson').hidden){
   if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target===document.body))go(0)
   return
  }
- if(e.key==='ArrowRight'&&n<10)go(n+1)
+ if(e.key==='ArrowRight'&&n<11)go(n+1)
  if(e.key==='ArrowLeft'&&n)go(n-1)
  if(e.key==='Escape')go(0)}
 render()
