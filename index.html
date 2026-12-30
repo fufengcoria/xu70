@@ -165,6 +165,17 @@ main{gap:4vh;padding:1vh 0 2vh}
 #app footer:has(#musicCredit:not([hidden])){position:relative;padding-bottom:21px;min-height:82px}
 #speech{border:1px solid #fff8;padding:10px 15px;border-radius:30px;background:#102230aa;color:white;font-size:16px}
 .controls{flex-wrap:wrap}
+#text .byline{margin:.32em 0 .4em;line-height:1.2;overflow-wrap:anywhere}
+#message{white-space:pre-line;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior-y:contain;max-height:34svh;padding-right:.65em;scrollbar-color:#ff986a #ffffff24;scrollbar-width:auto}
+#message::-webkit-scrollbar{width:10px}
+#message::-webkit-scrollbar-track{background:#ffffff24;border-radius:10px}
+#message::-webkit-scrollbar-thumb{background:#ff986a;border-radius:10px}
+#message:focus-visible{outline:2px solid #ffc79b;outline-offset:3px}
+#text:has(.byline)+.controls{margin-top:clamp(12px,2.3vh,24px)}
+@media(max-aspect-ratio:1/1){
+ #app:has(.byline) #deck{width:min(82vw,36svh)}
+ #app:has(.byline) main{gap:2svh}
+}
 </style></head><body>
 <section id="lesson" aria-labelledby="lessonTitle">
 <h1 id="lessonTitle">网页制作的综合应用</h1>
@@ -231,7 +242,7 @@ main{gap:4vh;padding:1vh 0 2vh}
 <script>
 const safe=str=>String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')
 const people=album.tracks.map(t=>[safe(t.name),safe(t.message)])
-const tracks=album.tracks.map(t=>t.title)
+const tracks=album.tracks.map(t=>t.name)
 const $=id=>document.getElementById(id),nav=document.querySelector('nav')
 const num=x=>String(x).padStart(2,'0')
 let n=0
@@ -337,6 +348,20 @@ function syncSound(){
  labels()
 }
 
+function sizeMessage(){
+ const box=$('message')
+ if(!box||!box.offsetWidth)return
+ const main=document.querySelector('main'),style=getComputedStyle(main)
+ const fixed=document.querySelector('header').offsetHeight+document.querySelector('footer').offsetHeight+
+  document.querySelector('article').offsetHeight-box.offsetHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)
+ const stack=style.flexDirection==='column-reverse'?$('deck').offsetHeight+parseFloat(style.rowGap):0
+ const line=parseFloat(getComputedStyle(box).lineHeight)
+ const rows=Math.max(3,Math.min(9,Math.floor((window.innerHeight-fixed-stack-8)/line)))
+ box.style.maxHeight=Math.ceil(rows*line)+'px'
+ box.tabIndex=box.scrollHeight>box.clientHeight?0:-1
+}
+window.addEventListener('resize',sizeMessage)
+document.fonts.ready.then(sizeMessage)
 function render(){
  clearTimeout(timer)
  viewer.close()
@@ -357,9 +382,10 @@ function render(){
  if(r){frame=0;slide(0)}
  syncSound()
  Array.from(nav.children).forEach((b,i)=>{b.className=n===i+1?'active':'';b.setAttribute('aria-current',i+1===n?'true':'false')})
- const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09　'+people[n-1][0]+'</div><h2>'+safe(tracks[n-1])+'</h2><blockquote>'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
+ const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09</div><h2 class="byline">'+people[n-1][0]+'</h2><blockquote id="message" aria-label="祝福语">'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
  document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===10?'回到封面':n===9?'尾声':n?'下一轨':'播放祝福')+'</button></div>'
  if(r&&track().voice)$('next').before(speech)
+ if(r)sizeMessage()
  if(n)$('prev').onclick=()=>go(n-1)
  $('next').onclick=$('vinyl').onclick
 }
