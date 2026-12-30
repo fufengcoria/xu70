@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>给徐老师的生日专辑 · 70 RPM</title>
+<link rel="preload" href="content.js" as="script">
+<link rel="preload" href="gate.jpeg" as="image">
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff5424;--ink:#1b1b1b}
@@ -271,7 +273,7 @@ main{gap:4vh;padding:1vh 0 2vh}
 <div class="bar"><small id="frameNo"></small><strong>我们在湾大的第一年</strong><button id="finish" class="play">尾声 →</button></div>
 </section>
 <footer><small id="index"></small><nav aria-label="九条祝福"></nav>
-<div id="musicCredit" hidden><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076" target="_blank" rel="noopener noreferrer">Easy Lemon · Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 原曲循环播放</div>
+<div id="musicCredit" hidden><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076" target="_blank" rel="noopener noreferrer">Easy Lemon · Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 转码循环播放</div>
 </footer>
 </div>
 <dialog id="viewer" aria-labelledby="photoTitle">
@@ -305,16 +307,33 @@ let frame=0, timer, muted=false
 const track=()=>album.tracks[n-1]
 const folder=()=>num(n)+'/'
 const encode=name=>encodeURIComponent(name)
+const prepared=new Map()
+function warm(src){
+ if(prepared.has(src))return
+ const img=new Image()
+ img.fetchPriority='low'
+ img.onerror=()=>prepared.delete(src)
+ prepared.set(src,img)
+ img.src=src
+}
+function warmTrack(i){
+ const file=album.tracks[i-1]?.photos[0]
+ if(file)warm(num(i)+'/'+encode(file))
+}
+function ready(img){return img.complete&&img.naturalWidth>0}
 function schedule(){
  clearTimeout(timer)
- if(!$('lesson').hidden||!track()||track().photos.length<2||document.hidden)return
+ if(!$('lesson').hidden||!track()||track().photos.length<2||document.hidden||!ready($('coverPhoto')))return
  timer=setTimeout(()=>slide(1),1000*Math.max(2,Number(album.seconds)||5))
 }
 function slide(step){
  const photos=track().photos
  frame=(frame+step+photos.length)%photos.length
  const src=folder()+encode(photos[frame])
+ $('coverPhoto').onload=schedule
  for(const key of ['coverPhoto','mat','fullPhoto'])$(key).src=src
+ if(frame+1<photos.length)warm(folder()+encode(photos[frame+1]))
+ warmTrack(n+1)
  $('coverPhoto').alt=tracks[n-1]+' · 第'+(frame+1)+'张照片'
  $('fullPhoto').alt=$('coverPhoto').alt
  $('photoTitle').textContent=num(n)+' · '+tracks[n-1]
@@ -331,9 +350,9 @@ viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
 const music=new Audio(),voice=new Audio()
 music.loop=true
 music.volume=0
-music.preload='none'
+music.preload='auto'
 if(album.music)music.src=encode(album.music)
-$('musicCredit').hidden=album.music!=='easy-lemon.mp3'
+$('musicCredit').hidden=!['easy-lemon-128.mp3','easy-lemon.mp3'].includes(album.music)
 const sound=$('sound'),speech=document.createElement('button')
 speech.id='speech'
 sound.hidden=!album.music
@@ -348,20 +367,21 @@ function adjust(ms=850){
  },30)
 }
 function labels(){
- sound.textContent=music.error?'伴奏加载失败':music.paused?'▶ 背景音乐':'Ⅱ 背景音乐'
+ sound.textContent=music.error?'重试伴奏':music.paused?'▶ 背景音乐':music.readyState<3?'音乐加载中…':'Ⅱ 背景音乐'
  speech.textContent=voice.error?'录音加载失败':voice.ended?'▶ 重听祝福':voice.paused?'▶ 听听祝福':'Ⅱ 暂停录音'
 }
 function startMusic(){
  if(album.music&&!muted&&music.paused)music.play().catch(labels)
 }
-music.onplaying=()=>adjust(1400)
-for(const event of ['play','pause','ended','error'])music.addEventListener(event,labels)
+music.onplaying=()=>adjust(750)
+for(const event of ['play','playing','waiting','canplay','pause','ended','error'])music.addEventListener(event,labels)
 for(const event of ['playing','pause','ended','error','waiting'])voice.addEventListener(event,()=>{
  voiceActive=!voice.paused&&!voice.ended&&!voice.error&&voice.readyState>=3
  adjust(voiceActive?250:1100)
  labels()
 })
 sound.onclick=()=>{
+ if(music.error){music.load();muted=false;startMusic();return}
  muted=!music.paused
  if(muted)music.pause()
  else{music.volume=0;startMusic()}
@@ -389,7 +409,15 @@ function syncSound(){
  labels()
 }
 
-const groupFiles=['1.png','2.jpg','3.jpg','4.jpg']
+const groupFiles=['1.webp','2.jpg','3.jpg','4.jpg']
+function warmGroup(i){
+ if(groupFiles[i])warm('group/'+groupFiles[i])
+}
+warmTrack(1)
+warmGroup(0)
+setTimeout(()=>warmGroup(1),4500)
+setTimeout(()=>warmGroup(2),8500)
+setTimeout(()=>warmGroup(3),12500)
 let groupIndex=0
 function stepGroup(direction){
  const i=groupIndex+direction
@@ -410,7 +438,17 @@ function showGroup(i){
  $('groupPrev').title=$('groupPrev').ariaLabel=i===0?'返回第九轨':'上一张合照'
  $('groupNext').title=$('groupNext').ariaLabel=i===groupFiles.length-1?'进入尾声':'下一张合照'
  const src='group/'+groupFiles[i]
- $('groupImage').src=$('fullPhoto').src=src
+ const img=$('groupImage')
+ img.onload=scheduleGroup
+ img.onerror=()=>{
+  if(i===0&&img.src.endsWith('1.webp')){
+   img.src=$('fullPhoto').src='group/1.png'
+   return
+  }
+  img.alt='合照加载失败，点击重试'
+ }
+ img.src=$('fullPhoto').src=src
+ warmGroup(i+1)
  $('fullPhoto').alt=$('groupImage').alt='合照 '+(i+1)
  $('ambience').style.backgroundImage='url("'+src+'")'
  $('frameNo').textContent=num(i+1)+' / 04'
@@ -423,10 +461,13 @@ function showGroup(i){
 }
 function scheduleGroup(){
  clearTimeout(timer)
- if(n===10&&$('lesson').hidden&&!viewer.open&&!document.hidden&&groupIndex<3)timer=setTimeout(()=>showGroup(groupIndex+1),5000)
+ if(n===10&&$('lesson').hidden&&!viewer.open&&!document.hidden&&ready($('groupImage'))&&groupIndex<3)timer=setTimeout(()=>showGroup(groupIndex+1),5000)
 }
 $('finish').onclick=()=>go(11)
-$('groupShot').onclick=()=>{viewer.showModal();scheduleGroup()}
+$('groupShot').onclick=()=>{
+ if(!ready($('groupImage'))){showGroup(groupIndex);return}
+ viewer.showModal();scheduleGroup()
+}
 viewer.onclose=()=>{if(n===10)scheduleGroup()}
 function sizeMessage(){
  const box=$('message')
