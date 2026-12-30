@@ -1,9 +1,10 @@
 // seconds 为换图间隔（秒）。music 填与 index.html 同目录的音乐文件名，留空表示不播放。
+// 使用 Kevin MacLeod 的 Easy Lemon 原版时填写 easy-lemon.mp3，页脚会显示署名和许可链接。
 // 按顺序对应 01 至 09 号文件夹。photos 和 voice 只填写该文件夹里的文件名。
 // 例如 "photos": ["1.jpg", "2.jpg"], "voice": "voice.mp3"
 const album = {
   "seconds": 5,
-  "music": "",
+  "music": "easy-lemon.mp3",
   "tracks": [
     {
       "name": "一班课代表 · 李凯锋",

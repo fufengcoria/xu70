@@ -160,6 +160,11 @@ main{gap:4vh;padding:1vh 0 2vh}
 #sound{padding:10px 15px}
 #viewer button{color:white}
 @media(max-width:670px){#sound{position:absolute;right:5vw;top:9svh;z-index:2;font-size:13px}}
+#musicCredit{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#fff;font:13px/1.4 Arial,sans-serif;text-shadow:0 1px 3px #000}
+#musicCredit a{color:inherit;text-underline-offset:2px}
+#app footer:has(#musicCredit:not([hidden])){position:relative;padding-bottom:21px;min-height:82px}
+#speech{border:1px solid #fff8;padding:10px 15px;border-radius:30px;background:#102230aa;color:white;font-size:16px}
+.controls{flex-wrap:wrap}
 </style></head><body>
 <section id="lesson" aria-labelledby="lessonTitle">
 <h1 id="lessonTitle">网页制作的综合应用</h1>
@@ -214,7 +219,9 @@ main{gap:4vh;padding:1vh 0 2vh}
 <button id="jacket" aria-label="放大封套照片"><div class="artwork"><img id="mat" alt=""><img id="coverPhoto" alt=""></div><span>GBU Records<b id="edition"></b></span></button>
 <button id="switch" aria-label="唱针归位"></button></div>
 </main>
-<footer><small id="index"></small><nav aria-label="九条祝福"></nav></footer>
+<footer><small id="index"></small><nav aria-label="九条祝福"></nav>
+<div id="musicCredit" hidden><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076" target="_blank" rel="noopener noreferrer">Easy Lemon · Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 原曲循环播放</div>
+</footer>
 </div>
 <dialog id="viewer" aria-labelledby="photoTitle">
 <div class="row"><strong id="photoTitle"></strong><button id="dismiss" aria-label="关闭大图">×</button></div>
@@ -266,42 +273,68 @@ function slide(step){
 $('jacket').onclick=()=>{viewer.showModal();schedule()}
 document.addEventListener('visibilitychange',schedule)
 $('returnClass').onclick=()=>location.hash='class'
-$('run').onclick=$('browser').onclick=()=>go(0)
+$('run').onclick=$('browser').onclick=()=>{startMusic();go(0)}
 $('dismiss').onclick=()=>viewer.close()
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
 const music=new Audio(),voice=new Audio()
 music.loop=true
+music.volume=0
+music.preload='none'
 if(album.music)music.src=encode(album.music)
-const sound=$('sound')
-let current=null
-function soundLabel(){
- if(!current)return
- sound.textContent=current.error?'音频加载失败':(current.paused?'▶ ':'Ⅱ ')+(current===music?'背景音乐':current.ended?'重听祝福':'语音祝福')
+$('musicCredit').hidden=album.music!=='easy-lemon.mp3'
+const sound=$('sound'),speech=document.createElement('button')
+speech.id='speech'
+sound.hidden=!album.music
+let fade,voiceActive=false
+function adjust(ms=850){
+ clearInterval(fade)
+ const start=music.volume,target=voiceActive ? 0.10 : 0.34,time=performance.now()
+ fade=setInterval(()=>{
+  const progress=Math.min(1,(performance.now()-time)/ms)
+  music.volume=start+(target-start)*progress
+  if(progress===1)clearInterval(fade)
+ },30)
 }
-function playAudio(){
- const a=current
- if(!a)return
- a.play().catch(()=>{if(current===a)soundLabel()})
+function labels(){
+ sound.textContent=music.error?'伴奏加载失败':music.paused?'▶ 背景音乐':'Ⅱ 背景音乐'
+ speech.textContent=voice.error?'录音加载失败':voice.ended?'▶ 重听祝福':voice.paused?'▶ 听听祝福':'Ⅱ 暂停录音'
 }
-for(const audio of [music,voice])for(const event of ['play','pause','ended','error'])audio.addEventListener(event,soundLabel)
-function syncSound(){
- if(!$('lesson').hidden){voice.pause();music.pause();current=null;return}
- voice.pause()
- if(track()?.voice){
-  music.pause()
-  voice.src=folder()+encode(track().voice)
-  current=voice
- }else current=album.music?music:null
- sound.hidden=!current
- if(!current)return
- soundLabel()
- if(!muted)playAudio()
+function startMusic(){
+ if(album.music&&!muted&&music.paused)music.play().catch(labels)
 }
+music.onplaying=()=>adjust(1400)
+for(const event of ['play','pause','ended','error'])music.addEventListener(event,labels)
+for(const event of ['playing','pause','ended','error','waiting'])voice.addEventListener(event,()=>{
+ voiceActive=!voice.paused&&!voice.ended&&!voice.error&&voice.readyState>=3
+ adjust(voiceActive?250:1100)
+ labels()
+})
 sound.onclick=()=>{
- if(!current)return
- muted=!current.paused
- if(muted)current.pause()
- else playAudio()
+ muted=!music.paused
+ if(muted)music.pause()
+ else{music.volume=0;startMusic()}
+}
+speech.onclick=()=>{
+ if(voice.paused)voice.play().catch(labels)
+ else voice.pause()
+}
+function syncSound(){
+ voice.pause()
+ voiceActive=false
+ if(!$('lesson').hidden){
+  clearInterval(fade)
+  music.pause()
+  music.currentTime=0
+  music.volume=0
+  return
+ }
+ startMusic()
+ if(!music.paused)adjust()
+ if(track()?.voice){
+  voice.src=folder()+encode(track().voice)
+  voice.play().catch(labels)
+ }
+ labels()
 }
 
 function render(){
@@ -326,6 +359,7 @@ function render(){
  Array.from(nav.children).forEach((b,i)=>{b.className=n===i+1?'active':'';b.setAttribute('aria-current',i+1===n?'true':'false')})
  const txt=r?'<div class="kicker">TRACK '+num(n)+' / 09　'+people[n-1][0]+'</div><h2>'+safe(tracks[n-1])+'</h2><blockquote>'+people[n-1][1]+'</blockquote>':n?'<div class="kicker">FROM ALL NINE OF US</div><h1>七十岁<b>，</b><br>生日快乐<b>!</b></h1><p>大湾区大学首届学生<br>《计算机科学导论》九位课代表 敬上</p>':'<div class="kicker">VOL. 01　 /　 BIRTHDAY EDITION</div><h1>徐老师<b>，</b><br>生日快乐<b>!</b></h1><p>《计算机科学导论》九位课代表<br>送给您的 70 岁生日专辑</p>'
  document.querySelector('article').innerHTML='<div id="text">'+txt+'</div><div class="controls">'+(n?'<button id="prev" class="round" aria-label="上一轨" style="transform:rotate(180deg)">'+skip+'</button>':'')+'<button id="next" class="play">'+(n?skip:play)+(n===10?'回到封面':n===9?'尾声':n?'下一轨':'播放祝福')+'</button></div>'
+ if(r&&track().voice)$('next').before(speech)
  if(n)$('prev').onclick=()=>go(n-1)
  $('next').onclick=$('vinyl').onclick
 }
