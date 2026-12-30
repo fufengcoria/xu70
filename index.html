@@ -308,7 +308,7 @@ const track=()=>album.tracks[n-1]
 const folder=()=>num(n)+'/'
 const encode=name=>encodeURIComponent(name)
 const prepared=new Map()
-const groupFiles=['1.webp','2.jpg','3.jpg','4.jpg']
+const groupFiles=['1.webp','2.jpg','3.jpg','4.jpg','5.webp','6.jpg']
 const photoOrder=album.tracks.flatMap((t,i)=>t.photos.map(file=>num(i+1)+'/'+encode(file)))
 photoOrder.push(...groupFiles.map(file=>'group/'+file))
 let queue=[...new Set(photoOrder)],active=null,enabled=false,visibleSrc=''
@@ -505,17 +505,18 @@ function showGroup(i){
  prioritize(src,img)
  $('fullPhoto').alt=$('groupImage').alt='合照 '+(i+1)
  $('ambience').style.backgroundImage='url("'+src+'")'
- $('frameNo').textContent=num(i+1)+' / 04'
+ const position=num(i+1)+' / '+num(groupFiles.length)
+ $('frameNo').textContent=position
  const caption=document.querySelector('#gallery .bar strong')
- const showCaption=groupFiles[i]!=='4.jpg'
+ const showCaption=i<groupFiles.length-2
  caption.style.visibility=showCaption?'visible':'hidden'
- $('photoTitle').textContent=showCaption?caption.textContent:'合照 04 / 04'
+ $('photoTitle').textContent=showCaption?caption.textContent:'合照 '+position
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('groupImage').animate([{opacity:.25},{opacity:1}],{duration:650})
  scheduleGroup()
 }
 function scheduleGroup(){
  clearTimeout(timer)
- if(n===10&&$('lesson').hidden&&!viewer.open&&!document.hidden&&ready($('groupImage'))&&groupIndex<3)timer=setTimeout(()=>showGroup(groupIndex+1),5000)
+ if(n===10&&$('lesson').hidden&&!viewer.open&&!document.hidden&&ready($('groupImage'))&&groupIndex<groupFiles.length-1)timer=setTimeout(()=>showGroup(groupIndex+1),5000)
 }
 $('finish').onclick=()=>go(11)
 $('groupShot').onclick=()=>{
